@@ -12,7 +12,7 @@ The connector never opens any inbound ports. It connects out to AF over TLS (por
 
 ## Requirements
 
-- Docker (recommended), or Python 3.11+
+- Docker, or Python 3.11+
 - Outbound HTTPS/WSS access to `dashboard.agenticfabriq.com` on port 443
 - No inbound firewall changes needed
 
@@ -42,16 +42,28 @@ Response:
 
 Save both values — the `agent_secret` is shown once only.
 
-### Step 3 — Run the connector
+### Step 3 — Build the image
 
-**Docker (recommended):**
+Clone this repo and build using your own registry:
+
+```bash
+git clone https://github.com/agenticfabriq/network-connector-code.git
+cd network-connector-code
+
+docker build -t <your-registry>/af-connector:latest .
+docker push <your-registry>/af-connector:latest
+```
+
+### Step 4 — Run the connector
+
+**Docker:**
 
 ```bash
 docker run -d --restart=unless-stopped \
   -e CONNECTOR_ID=<connector_id> \
   -e CONNECTOR_AGENT_SECRET=<agent_secret> \
   -e AF_HOST=wss://dashboard.agenticfabriq.com \
-  agenticfabriq/connector:latest
+  <your-registry>/af-connector:latest
 ```
 
 **Docker Compose:**
@@ -59,7 +71,7 @@ docker run -d --restart=unless-stopped \
 ```yaml
 services:
   af-connector:
-    image: agenticfabriq/connector:latest
+    image: <your-registry>/af-connector:latest
     restart: unless-stopped
     environment:
       AF_HOST: wss://dashboard.agenticfabriq.com
@@ -70,7 +82,7 @@ services:
 **Python (without Docker):**
 
 ```bash
-pip install af-connector
+pip install .
 af-connector run \
   --af-host wss://dashboard.agenticfabriq.com \
   --connector-id <connector_id> \
@@ -79,7 +91,7 @@ af-connector run \
 
 Once running, the connector will appear as **Active** in the AF dashboard within a few seconds.
 
-### Step 4 — Attach a tool to the connector
+### Step 5 — Attach a tool to the connector
 
 In the AF dashboard, go to **Integrations** and create or edit a custom tool. Set the base URL to the internal address of your private API (e.g. `http://my-internal-api:8080`), then select the connector from the **Network Connector** dropdown.
 
@@ -124,7 +136,7 @@ spec:
     spec:
       containers:
       - name: connector
-        image: agenticfabriq/connector:latest
+        image: <your-registry>/af-connector:latest
         env:
         - name: AF_HOST
           value: wss://dashboard.agenticfabriq.com
@@ -151,7 +163,7 @@ spec:
 - The connector makes **outbound-only** connections — no inbound ports are opened
 - Authentication uses short-lived HS256 JWTs signed with your agent secret
 - The agent secret is stored in Agentic Fabriq's secrets vault and never logged
-- Rotating or revoking the connector from the dashboard immediately disconnects it
+- Rotating or revoking the connector from the AF dashboard immediately disconnects it
 
 ## Troubleshooting
 
