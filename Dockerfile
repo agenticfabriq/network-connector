@@ -11,11 +11,8 @@ COPY --from=build /usr/local/lib/python3.11/site-packages /usr/local/lib/python3
 COPY --from=build /usr/local/bin/af-connector /usr/local/bin/af-connector
 COPY af_connector/ af_connector/
 
-ENV AF_HOST=""
-ENV CONNECTOR_ID=""
-ENV CONNECTOR_AGENT_SECRET=""
 ENV HEALTH_PORT=8080
 
 EXPOSE 8080
 
-ENTRYPOINT ["af-connector", "run"]
+ENTRYPOINT ["af-connector"]

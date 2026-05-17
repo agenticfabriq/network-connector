@@ -8,7 +8,7 @@ The Network Connector lets Agentic Fabriq reach APIs and tools running inside yo
 Agentic Fabriq Cloud  ──outbound WebSocket──▶  Connector (your network)  ──▶  Your private API
 ```
 
-The connector never opens any inbound ports. It connects out to AF over TLS (port 443) and waits for requests.
+The connector does not require inbound firewall changes for tunnel traffic. It connects out to AF over TLS (port 443) and waits for requests.
 
 ## Requirements
 
@@ -60,6 +60,8 @@ docker push <your-registry>/af-connector:latest
 
 ```bash
 docker run -d --restart=unless-stopped \
+  --name af-connector \
+  -p 127.0.0.1:8080:8080 \
   -e CONNECTOR_ID=<connector_id> \
   -e CONNECTOR_AGENT_SECRET=<agent_secret> \
   -e AF_HOST=wss://dashboard.agenticfabriq.com \
@@ -73,6 +75,8 @@ services:
   af-connector:
     image: <your-registry>/af-connector:latest
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
       AF_HOST: wss://dashboard.agenticfabriq.com
       CONNECTOR_ID: <connector_id>
@@ -83,7 +87,7 @@ services:
 
 ```bash
 pip install .
-af-connector run \
+af-connector \
   --af-host wss://dashboard.agenticfabriq.com \
   --connector-id <connector_id> \
   --agent-secret <agent_secret>
@@ -114,6 +118,8 @@ The connector exposes a `/health` endpoint on port 8080:
 curl http://localhost:8080/health
 # {"status": "ok"}
 ```
+
+The Docker examples bind this health endpoint to `127.0.0.1` on the host. Omit the port binding if you do not need host-level health checks.
 
 Use this for liveness probes in Kubernetes or ECS.
 
@@ -160,7 +166,7 @@ spec:
 
 ## Security
 
-- The connector makes **outbound-only** connections — no inbound ports are opened
+- The connector makes **outbound-only** tunnel connections — no inbound firewall changes are required
 - Authentication uses short-lived HS256 JWTs signed with your agent secret
 - The agent secret is stored in Agentic Fabriq's secrets vault and never logged
 - Rotating or revoking the connector from the AF dashboard immediately disconnects it

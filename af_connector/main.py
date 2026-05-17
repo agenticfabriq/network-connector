@@ -2,9 +2,9 @@
 af-connector CLI entry point.
 
 Usage:
-    af-connector run --af-host wss://dashboard.agenticfabriq.com \
-                     --connector-id <UUID> \
-                     --agent-secret <secret>
+    af-connector --af-host wss://dashboard.agenticfabriq.com \
+                 --connector-id <UUID> \
+                 --agent-secret <secret>
 
 Environment variable fallbacks: AF_HOST, CONNECTOR_ID, CONNECTOR_AGENT_SECRET
 """
